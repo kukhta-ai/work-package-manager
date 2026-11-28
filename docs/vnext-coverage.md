@@ -29,8 +29,8 @@ authoring table above.
 
 | Area | Current evidence | Remaining outcome |
 | --- | --- | --- |
-| Native worker POV | Live negative probe; pinned Codex source/schema and executed Hermes source-contract inspection | Supported child workspace + native context discovery on both hosts |
-| Consumer plugin packaging | Real APM 0.39.0 lock/pack retains common/target skills and helper; Codex manifest generated | Native overlay, isolated installation and qualified helper delivery |
+| Native worker POV | Live Codex negative probe; pinned source/schema inspection; VPS Hermes native delegation returns the profile skill but retains parent cwd (confirmed by host callback and worker result) | Host integration aligning child workspace, tools and native context discovery on both hosts |
+| Consumer plugin packaging | Real APM 0.39.0 lock/pack retains common/target skills and helper; Codex manifest generated; direct Hermes context install/compile produces instructions and skill | Native overlay, isolated installation, WPM Hermes adapter and qualified helper delivery |
 | Worker toolchain/environment | Approved vendored/provided model and measured Backlog binary sizes | Authoring/schema 3, locks, resources and environment preparation |
 | Equipped execution | Not implemented | Real authored package, native discovery, supplied Backlog and return to parent |
 | Persistent consumer work | Not implemented | Workspace-preserving handoff/replacement and external receipts |

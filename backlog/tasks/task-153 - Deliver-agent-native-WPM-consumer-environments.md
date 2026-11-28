@@ -4,7 +4,7 @@ title: Deliver agent-native WPM consumer environments
 status: In Progress
 assignee: []
 created_date: '2026-11-28T18:14:46Z'
-updated_date: '2026-11-28T18:24:26Z'
+updated_date: '2026-11-28T19:19:12Z'
 labels: []
 dependencies: []
 modified_files:
@@ -40,4 +40,6 @@ Approved Consumer plan: existing agents own orchestration; WPM delivers portable
 
 <!-- SECTION:NOTES:BEGIN -->
 Approved architecture recorded in docs/vnext-consumer.md; coverage map distinguishes planned schema3 and client commands from current behavior. Native POV gate is unsatisfied for reviewed Codex/Hermes routes. Tasks 153.3-153.6 remain pending; do not build an execution engine or count bootstrap as native completion. Child task153.1 records reproducible source/schema inspection and live current-harness negative evidence; 153.2 records partial real APM packaging.
+
+Checkpoint d464993 passed full quality:ci. Live authorized VPS Hermes profile delegation confirms skill discovery/result return but parent cwd persists in host callback and worker result. Full consumer remains unimplemented; follow concrete host integration request in docs/vnext-consumer-feasibility.md before tasks153.3-153.6. Draft PR12 records checkpoint only.
 <!-- SECTION:NOTES:END -->
