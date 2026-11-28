@@ -21,16 +21,17 @@ Reference: the worker-setup-v1 prototype has 37 author-side invocable commands. 
 
 General prototype flags such as enforced offline delegation, uniform non-interactivity and the complete versioned JSON/pagination contract remain separate work. This map does not count prototype parity as complete merely because an equivalent command name exists.
 
-## Consumer and equipped environments
+## Consumer and optional environments
 
-The [approved consumer architecture](vnext-consumer.md) has a separate
-[native POV checkpoint](vnext-consumer-feasibility.md). No consumer command coverage is implied by the
-authoring table above.
+The [work-first contract](vnext-consumer.md) separates package consumption, optional setup,
+filesystem composition and native delegation. Native discovery is qualified independently.
 
-| Area | Current evidence | Remaining outcome |
+| Area | Implementation | Qualification |
 | --- | --- | --- |
-| Native worker POV | Live Codex negative probe; pinned source/schema inspection; VPS Hermes native delegation returns the profile skill but retains parent cwd (confirmed by host callback and worker result) | Host integration aligning child workspace, tools and native context discovery on both hosts |
-| Consumer plugin packaging | Real APM 0.39.0 lock/pack retains common/target skills and helper; Codex manifest generated; direct Hermes context install/compile produces instructions and skill | Native overlay, isolated installation, WPM Hermes adapter and qualified helper delivery |
-| Worker toolchain/environment | Approved vendored/provided model and measured Backlog binary sizes | Authoring/schema 3, locks, resources and environment preparation |
-| Equipped execution | Not implemented | Real authored package, native discovery, supplied Backlog and return to parent |
-| Persistent consumer work | Not implemented | Workspace-preserving handoff/replacement and external receipts |
+| Plain/direct consumption | Saved-artifact inspect/verify and operation/group selection; bundled helper and consumer skills | Focused artifact/helper tests; installed host evidence recorded separately |
+| Filesystem Composer | Standalone link/copy/generate/reference/directory; plan/apply/inspect/verify/detach; ownership/recovery | Conflict, source escape, preservation and interrupted-application tests |
+| Equipped setups | Schema-3 requirements/recipes, environment lock, vendored/provided tools, direct frozen imports and platform selection | Artifact/resource/provisioning checks; full native POV is separate |
+| External work | Direct/delegated assignments, prerequisites, revision checks, handoff and digest-bound receipts | Mixed execution and stale/late-receipt checks; no task synchronization |
+| Hermes APM | Explicit instruction/skill preparation target | Generated outputs are not native discovery; MCP projection unsupported |
+| Full native POV | Host-specific guidance and required API changes | Previous Codex/Hermes negative observations remain valid |
+| Discovery overlay | Deferred by decision | Requires separate consent and host/session qualification |

@@ -28,7 +28,7 @@
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json",
-    "postbuild": "node scripts/ensure-cli-executable.mjs",
+    "postbuild": "node scripts/ensure-cli-executable.mjs && node scripts/build-consumer.mjs",
     "dev": "tsc -p tsconfig.build.json --watch",
     "typecheck": "tsc",
     "test": "vitest run",
@@ -69,7 +69,8 @@
     "changeset": "changeset",
     "qualify:apm": "node scripts/qualify-apm.mjs",
     "wpm": "node dist/cli.js",
-    "groma:cli": "node scripts/groma-runtime.mjs cli"
+    "groma:cli": "node scripts/groma-runtime.mjs cli",
+    "consumer:build": "node scripts/build-consumer.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,cjs,mts,cts,json,jsonc}": "biome check --write --no-errors-on-unmatched"
@@ -84,6 +85,7 @@
     "@types/semver": "7.7.1",
     "backlog.md": "1.57.4",
     "dependency-cruiser": "17.4.3",
+    "esbuild": "0.28.2",
     "eslint": "10.14.0",
     "fast-check": "4.5.3",
     "husky": "9.1.7",

@@ -58,10 +58,8 @@ describeIfPosix("documented linked command entrypoints (TASK-129)", () => {
       "tsconfig.build.json",
     ])
       copyFileSync(join(repositoryRoot, file), join(source, file));
-    copyFileSync(
-      join(repositoryRoot, "scripts/ensure-cli-executable.mjs"),
-      join(source, "scripts/ensure-cli-executable.mjs"),
-    );
+    for (const file of ["ensure-cli-executable.mjs", "build-consumer.mjs"])
+      copyFileSync(join(repositoryRoot, "scripts", file), join(source, "scripts", file));
     const prefix = join(dir, "prefix");
     preferredBin = join(prefix, "bin");
     const guardBin = join(dir, "guard-bin");

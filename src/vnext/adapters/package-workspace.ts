@@ -38,6 +38,8 @@ import {
   stableJson,
 } from "../core/model.js";
 import { validateApmMcpFiles } from "./apm.js";
+import { resolveEnvironmentImports } from "./environment-imports.js";
+import { selectEquipmentPlatform, validateEquipment } from "./equipment.js";
 import {
   assertArchiveSizes,
   contentDigest,
@@ -316,13 +318,13 @@ export class PackageWorkspace {
     const packages = this.list();
     for (const entry of packages) {
       const directory = this.local(entry.locator);
-      if (this.source(directory).schemaVersion === 2) this.lock(directory, true);
+      if (this.source(directory).schemaVersion !== 1) this.lock(directory, true);
     }
     return { valid: true, packages };
   }
   checkPackage(directory: string) {
     const own = new VnextWorkspace(directory).check();
-    if (this.source(directory).schemaVersion === 2) this.lock(directory, true);
+    if (this.source(directory).schemaVersion !== 1) this.lock(directory, true);
     return own;
   }
   /** Capture local or frozen package instances and resolve a finite exact dependency graph. */
@@ -566,7 +568,10 @@ export class PackageWorkspace {
       } else {
         const before = io.readForGraph("package.yml").toString("utf8");
         const source = parsePackage(parse(before));
-        const after: PackageSource = { ...source, schemaVersion: 2 };
+        const after: PackageSource = {
+          ...source,
+          schemaVersion: source.schemaVersion === 3 ? 3 : 2,
+        };
         for (const key of dependencyKinds) {
           const entries = { ...source[key] };
           delete entries[name];
@@ -629,7 +634,7 @@ export class PackageWorkspace {
     };
     return dryRun ? action() : io.reserveForGraph(action);
   }
-  private prepareGraph(directory: string, authorizedRoot = false) {
+  private prepareGraph(directory: string, authorizedRoot = false, platform?: string) {
     const io = new VnextWorkspace(directory);
     const source = this.source(directory);
 
@@ -648,8 +653,9 @@ export class PackageWorkspace {
       const prefix = `packages/${id.slice(0, 16)}/`;
       if (prefixes.has(prefix)) throw new Error("package namespace collision");
       prefixes.add(prefix);
-      const own = captured.get(id);
-      if (!own) throw new Error(`missing captured instance: ${id}`);
+      const original = captured.get(id);
+      if (!original) throw new Error(`missing captured instance: ${id}`);
+      const own = platform ? selectEquipmentPlatform(original, platform) : original;
       packages[id] = { inventory: own.map((f) => ({ path: f.path, sha256: hash(f.bytes) })) };
       for (const file of own) files.push({ path: prefix + file.path, bytes: file.bytes });
     }
@@ -659,7 +665,14 @@ export class PackageWorkspace {
       {
         path: "AGENTS.md",
         bytes: Buffer.from(
-          "# Work package graph\n\nRead contract.json. Select a package instance and its operation/group with the user. Each packages/<instance-prefix>/contract.json describes that instance. Load only its selected worker setup and instructions. Package dependency edges include content; they do not imply execution order. Follow operation prerequisites and verify acceptance criteria. Keep mutable work outside this archive. WPM and Backlog are not required.\n",
+          files.some(
+            (file) =>
+              file.path.endsWith("/contract.json") &&
+              (JSON.parse(file.bytes.toString("utf8")) as { schemaVersion: number })
+                .schemaVersion === 3,
+          )
+            ? "# Work package graph\n\nRead contract.json and select a package instance and its operation/group with the user. Respect operation prerequisites and execution requirements. Setup, filesystem composition and native delegation are independent optional capabilities; satisfy the selected setup's tool requirements. Package inclusion does not execute operations. Keep mutable work outside this immutable release and verify acceptance criteria with the personal agent.\n"
+            : "# Work package graph\n\nRead contract.json. Select a package instance and its operation/group with the user. Each packages/<instance-prefix>/contract.json describes that instance. Load only its selected worker setup and instructions. Package dependency edges include content; they do not imply execution order. Follow operation prerequisites and verify acceptance criteria. Keep mutable work outside this archive. WPM and Backlog are not required.\n",
         ),
       },
       { path: "CLAUDE.md", bytes: Buffer.from("@AGENTS.md\n") },
@@ -675,12 +688,13 @@ export class PackageWorkspace {
   captureRelease(
     directory: string,
     authorizedReservation = false,
+    platform?: string,
   ): { source: PackageSource; files: PackageFile[] } {
     if (this.source(directory).schemaVersion === 1) {
       const captured = new VnextWorkspace(directory).captureForRelease(authorizedReservation);
       return { source: captured.source, files: captured.files };
     }
-    const captured = this.prepareGraph(directory, authorizedReservation);
+    const captured = this.prepareGraph(directory, authorizedReservation, platform);
     return { source: captured.source, files: captured.files };
   }
 
@@ -804,7 +818,7 @@ function parsePending(value: unknown): PendingEdit {
   )
     throw new Error("invalid dependency request");
   const before = parsePackage(parse(plan.before));
-  const expected: PackageSource = { ...before, schemaVersion: 2 };
+  const expected: PackageSource = { ...before, schemaVersion: before.schemaVersion === 3 ? 3 : 2 };
   for (const kind of dependencyKinds) {
     const entries = { ...before[kind] };
     delete entries[request.name];
@@ -943,7 +957,7 @@ function parseGraph(value: unknown): PackageGraph {
 
 function validateLeaf(value: Record<string, unknown>, files: PackageFile[]): void {
   if (
-    value.schemaVersion !== 1 ||
+    ![1, 3].includes(value.schemaVersion as number) ||
     typeof value.name !== "string" ||
     typeof value.version !== "string" ||
     !valid(value.version) ||
@@ -974,13 +988,16 @@ function validateLeaf(value: Record<string, unknown>, files: PackageFile[]): voi
     return name;
   });
   parsePackage({
-    schemaVersion: 1,
+    schemaVersion: value.schemaVersion,
     name: value.name,
     version: value.version,
     work: operations.map((op, index) => ({
       operation: (op as Record<string, unknown>).id,
       task: `operation-${index + 1}`,
       setup: (op as Record<string, unknown>).setup,
+      ...((op as Record<string, unknown>).requirements === undefined
+        ? {}
+        : { requirements: (op as Record<string, unknown>).requirements }),
     })),
     groups: value.groups,
     workerSetup: {
@@ -1023,7 +1040,11 @@ function validateLeaf(value: Record<string, unknown>, files: PackageFile[]): voi
     if (!setup || !names.includes(setup[1] ?? "")) throw new Error("unexpected package file");
     const path = setup[2] ?? "";
     if (path === "WORKER.md") continue;
-    const target = /^targets\/(codex|claude)\/(.+)$/.exec(path);
+    if (path === "environment.json" && value.schemaVersion === 3) {
+      validateEquipment(JSON.parse(file.bytes.toString("utf8")), files);
+      continue;
+    }
+    const target = /^targets\/(codex|claude|hermes)\/(.+)$/.exec(path);
     if (!target) throw new Error("unexpected setup file");
     const output = target[2] ?? "";
     if (output.split("/").some((part) => part.toLowerCase().startsWith("wpm-repo-")))
@@ -1035,7 +1056,7 @@ function validateLeaf(value: Record<string, unknown>, files: PackageFile[]): voi
     assertSourcePath(output.split("/").slice(1).join("/"));
   }
   for (const name of names)
-    for (const target of ["codex", "claude"] as const) {
+    for (const target of ["codex", "claude", "hermes"] as const) {
       const prefix = `worker-setup/${name}/targets/${target}/`;
       validateApmMcpFiles(
         files
@@ -1097,13 +1118,18 @@ export function validateReleaseFiles(files: PackageFile[]): Record<string, unkno
     fields(contract.workerSetup, ["default", "names"]);
     for (const operation of contract.operations) {
       if (!object(operation)) throw new Error("invalid release operation");
-      fields(operation, ["id", "prerequisites", "setup"]);
+      fields(
+        operation,
+        contract.schemaVersion === 3
+          ? ["id", "prerequisites", "setup", "requirements"]
+          : ["id", "prerequisites", "setup"],
+      );
       if (operation.setup !== null && typeof operation.setup !== "string")
         throw new Error("invalid release setup association");
     }
     validateLeaf(contract, own);
   };
-  if (value.schemaVersion === 1) leaf(value, files);
+  if (value.schemaVersion === 1 || value.schemaVersion === 3) leaf(value, files);
   else if (value.schemaVersion === 2) {
     fields(value, ["schemaVersion", "graph", "packages"]);
     const bundle = validateBundle(value, files);
@@ -1124,5 +1150,17 @@ export function validateReleaseFiles(files: PackageFile[]): Record<string, unkno
       leaf(contract, own);
     }
   } else throw new Error("unsupported release contract version");
+  for (const file of files) {
+    const match = /^(?:packages\/([a-f0-9]{16})\/)?worker-setup\/([^/]+)\/environment\.json$/.exec(
+      file.path,
+    );
+    if (!match) continue;
+    const graph =
+      value.schemaVersion === 2 ? (value.graph as { nodes: Record<string, unknown> }) : undefined;
+    const instance = match[1]
+      ? Object.keys(graph?.nodes ?? {}).find((id) => id.startsWith(match[1] ?? ""))
+      : undefined;
+    resolveEnvironmentImports(files, match[2] ?? "", instance);
+  }
   return value;
 }

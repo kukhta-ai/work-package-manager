@@ -2,8 +2,11 @@ import type { Command } from "commander";
 import { ValidationError } from "../core/errors.js";
 import { withExamples } from "../help/examples.js";
 import { type ApmTarget, inspectApmDistribution } from "./adapters/apm.js";
+import { jsonFile } from "./adapters/consumer-files.js";
 import { PackageWorkspace } from "./adapters/package-workspace.js";
 import { VnextWorkspace } from "./adapters/workspace.js";
+import { registerConsumerCommands } from "./consumer-cli.js";
+import type { ExecutionRequirements } from "./core/execution.js";
 import { packageSchema, stableJson } from "./core/model.js";
 import { registerPackageCommands } from "./package-cli.js";
 import { registerReleaseCommands } from "./release-cli.js";
@@ -56,6 +59,10 @@ export function registerVnextCommands(
   vnext.option("--package-version <version>", "disambiguate multiple workspace versions");
   registerPackageCommands(vnext, output);
   registerReleaseCommands(vnext, output);
+  registerConsumerCommands(
+    vnext.command("consumer").description("Consume work and compose optional environments"),
+    output,
+  );
   vnext.option("--root <directory>", "package source directory", ".");
   vnext.option("--dry-run", "report intended effects without changing files or tasks", false);
   const execute = (
@@ -96,7 +103,7 @@ export function registerVnextCommands(
     .description("Inspect source declarations without activating an agent");
   view
     .option("--agent-support", "inspect worker setup support", false)
-    .option("--target <agent>", "codex or claude-code")
+    .option("--target <agent>", "codex, claude-code or hermes")
     .option("--opening <method>", "project or session", "project");
   view.action(() =>
     execute(view, (workspace) => {
@@ -302,6 +309,33 @@ export function registerVnextCommands(
       return workspace.deleteOperations(ids, options.dryRun);
     }),
   );
+  const requirements = operations
+    .command("requirements")
+    .description("View or declare optional execution requirements for one operation")
+    .argument("<id>")
+    .option("--file <path>", "declarative execution requirements JSON")
+    .option("--clear", "remove explicit requirements", false);
+  withExamples(requirements, [
+    {
+      command: "wpm vnext --root ./brief operation requirements review --file ./requirements.json",
+    },
+  ]);
+  requirements.action((id: string) =>
+    execute(requirements, (workspace, common) => {
+      const flags = requirements.opts<{ file?: string; clear: boolean }>();
+      if (flags.file && flags.clear) throw new Error("requirements file conflicts with --clear");
+      if (!flags.file && !flags.clear) {
+        const op = workspace.view().work.find((entry) => entry.operation === id);
+        if (!op) throw new Error("unknown operation");
+        return op.requirements ?? {};
+      }
+      return workspace.setRequirements(
+        id,
+        flags.file ? (jsonFile(flags.file) as ExecutionRequirements) : undefined,
+        common.dryRun,
+      );
+    }),
+  );
   const version = vnext
     .command("version")
     .argument("[value]")
@@ -383,6 +417,26 @@ export function registerVnextCommands(
   const setups = vnext
     .command("worker-setup")
     .description("Source definitions for the recipient's existing agent");
+  const environment = setups
+    .command("environment")
+    .description("Author and freeze optional worker equipment");
+  for (const phase of ["init", "view", "check", "lock"] as const) {
+    const command = environment.command(phase).argument("<setup>");
+    command.description(
+      {
+        init: "Initialize an optional equipment recipe",
+        view: "Inspect equipment and its recorded identities",
+        check: "Check equipment against its explicit lock",
+        lock: "Intentionally freeze equipment distribution identities",
+      }[phase],
+    );
+    withExamples(command, [
+      { command: `wpm vnext --root ./brief worker-setup environment ${phase} default` },
+    ]);
+    command.action((name: string) =>
+      execute(command, (workspace, flags) => workspace.environment(name, phase, flags.dryRun)),
+    );
+  }
   const setupCreate = setups
     .command("create")
     .argument("[name]", "optional setup name; omitted creates the package default")
@@ -423,7 +477,7 @@ export function registerVnextCommands(
     .description("Read selected source or the declared package default");
   setupView
     .option("--agent-support", "show native support", false)
-    .option("--target <agent>", "codex or claude-code")
+    .option("--target <agent>", "codex, claude-code or hermes")
     .option("--opening <method>", "project or session", "project");
   setupView.action((name?: string) =>
     execute(setupView, (workspace) => {
@@ -483,16 +537,14 @@ export function registerVnextCommands(
         .option("--check", "read-only native lock check", false)
         .option("--upgrade", "upgrade native pins intentionally", false);
     if (phase !== "lock")
-      command.requiredOption("--target <agent>", "codex or claude-code; no target auto-detection");
+      command.requiredOption(
+        "--target <agent>",
+        "codex, claude-code or hermes; no target auto-detection",
+      );
     command.action((name: string) =>
       execute(command, (workspace) => {
         const options = command.optsWithGlobals<ApmOptions>();
-        let target: ApmTarget | undefined;
-        if (options.target !== undefined) {
-          if (options.target !== "codex" && options.target !== "claude-code")
-            throw new Error("APM target must be codex or claude-code");
-          target = options.target === "claude-code" ? "claude" : options.target;
-        }
+        const target = parseTarget(options.target);
         return workspace.apmPhase(
           name,
           phase,
@@ -569,9 +621,9 @@ function collect(value: string, previous: string[]): string[] {
 
 function parseTarget(target?: string): ApmTarget | undefined {
   if (target === undefined) return undefined;
-  if (target !== "codex" && target !== "claude-code")
-    throw new Error("target must be codex or claude-code");
-  return target === "claude-code" ? "claude" : "codex";
+  if (target !== "codex" && target !== "claude-code" && target !== "hermes")
+    throw new Error("target must be codex, claude-code or hermes");
+  return target === "claude-code" ? "claude" : target;
 }
 function parseOpening(value: string): "project" | "session" {
   if (value !== "project" && value !== "session")

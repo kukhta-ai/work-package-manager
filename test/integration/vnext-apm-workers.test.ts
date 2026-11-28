@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { Command } from "commander";
 import { describe, expect, it, vi } from "vitest";
 import { NodeFileSystem } from "../../src/adapters/node-fs.js";
 import { ApmBackend, preparedApmSetup } from "../../src/vnext/adapters/apm.js";
 import { VnextWorkspace } from "../../src/vnext/adapters/workspace.js";
+import { registerVnextCommands } from "../../src/vnext/cli.js";
 import { FakeBacklog } from "../doubles/fake-backlog.js";
 import { withTempDir } from "../helpers/tmpdir.js";
 
@@ -363,5 +365,50 @@ describe("APM worker resolution, cached replay and source ownership", () => {
         "WORKER.md",
         "apm.yml",
       ]);
+    }));
+});
+
+describe("APM phase CLI target routing", () => {
+  it.each([
+    "install",
+    "compile",
+    "check",
+  ])("routes Hermes %s through the public command", async (phase) =>
+    withTempDir(async (root) => {
+      new VnextWorkspace(root, new FakeBacklog()).init("sample");
+      const spy = vi
+        .spyOn(VnextWorkspace.prototype, "apmPhase")
+        .mockImplementation((_name, actualPhase, target) => ({ phase: actualPhase, target }));
+      let output = "";
+      const program = new Command();
+      registerVnextCommands(program, {
+        write: (value) => {
+          output += value;
+        },
+      });
+      try {
+        await program.parseAsync(
+          [
+            "vnext",
+            "--root",
+            root,
+            "worker-setup",
+            "apm",
+            phase,
+            "default",
+            "--target",
+            "hermes",
+            "--executable",
+            "/approved/apm",
+            "--sha256",
+            "a".repeat(64),
+          ],
+          { from: "user" },
+        );
+        expect(JSON.parse(output)).toEqual({ phase, target: "hermes" });
+        expect(spy).toHaveBeenCalledOnce();
+      } finally {
+        spy.mockRestore();
+      }
     }));
 });

@@ -20,3 +20,4 @@ Operations retain stable IDs and prerequisites; groups select work independently
 | --- | --- | --- | --- |
 | [src/vnext/core/model.ts](../../../../../../src/vnext/core/model.ts) | [src/vnext/core/dependencies.ts](../../../../../../src/vnext/core/dependencies.ts) | Validates dependency declarations | Pure function calls |
 | [src/vnext/core/model.ts](../../../../../../src/vnext/core/model.ts) | [src/vnext/core/apm-source.ts](../../../../../../src/vnext/core/apm-source.ts) | Validates remote setup locators | Pure reference contract |
+| [src/vnext/core/model.ts](../../../../../../src/vnext/core/model.ts) | [src/vnext/core/execution.ts](../../../../../../src/vnext/core/execution.ts) | Validates execution declarations | TypeScript calls |

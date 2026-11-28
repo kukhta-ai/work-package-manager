@@ -10,10 +10,11 @@ interface ReleaseOptions {
   package?: string;
   packageVersion?: string;
   format: "tgz" | "zip" | "directory";
+  platform?: string;
   out?: string;
   files: boolean;
   agentSupport: boolean;
-  target?: "codex" | "claude-code";
+  target?: "codex" | "claude-code" | "hermes";
   opening: "project" | "session";
   expectedDigest?: string;
   report?: string;
@@ -60,6 +61,7 @@ export function registerReleaseCommands(
     )
     .option("--out <path>", "artifact destination relative to --root")
     .option("--files", "include the immutable release file inventory", false)
+    .option("--platform <platform>", "select vendored tool distributions for one platform")
     .description(
       "Build one locked runtime closure without dependency resolution or agent execution",
     );
@@ -71,6 +73,7 @@ export function registerReleaseCommands(
       releases.build({
         format: flags.format,
         files: flags.files,
+        ...(flags.platform ? { platform: flags.platform } : {}),
         dryRun: flags.dryRun,
         ...(name === undefined ? {} : { name }),
         ...(flags.out === undefined ? {} : { out: flags.out }),
@@ -84,7 +87,9 @@ export function registerReleaseCommands(
     .argument("<artifact>", "saved TGZ, ZIP or release directory")
     .option("--files", "include the immutable release file inventory", false)
     .option("--agent-support", "inspect prepared native files and remaining host actions", false)
-    .addOption(new Option("--target <agent>", "recipient agent").choices(["codex", "claude-code"]))
+    .addOption(
+      new Option("--target <agent>", "recipient agent").choices(["codex", "claude-code", "hermes"]),
+    )
     .addOption(
       new Option("--opening <method>", "recipient opening method")
         .choices(["project", "session"])

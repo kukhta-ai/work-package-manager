@@ -14,6 +14,7 @@ import { VnextWorkspace } from "./workspace.js";
 
 interface BuildOptions {
   name?: string;
+  platform?: string;
   format?: ReleaseFormat;
   out?: string;
   files?: boolean;
@@ -24,7 +25,7 @@ interface BuildOptions {
 interface ViewOptions {
   files?: boolean;
   agentSupport?: boolean;
-  target?: "codex" | "claude-code";
+  target?: "codex" | "claude-code" | "hermes";
   opening?: "project" | "session";
 }
 function mapping(value: unknown): value is Record<string, unknown> {
@@ -34,7 +35,7 @@ function contract(files: PackageFile[]): Record<string, unknown> {
   return validateReleaseFiles(files.filter((file) => file.path !== "release-manifest.json"));
 }
 function leaves(value: Record<string, unknown>, files: PackageFile[]) {
-  if (value.schemaVersion === 1) return [{ id: null, prefix: "", contract: value }];
+  if (value.schemaVersion !== 2) return [{ id: null, prefix: "", contract: value }];
   if (!mapping(value.graph) || !mapping(value.graph.nodes))
     throw new Error("invalid release graph");
   return Object.keys(value.graph.nodes)
@@ -64,6 +65,8 @@ export class ReleaseWorkspace {
   build(options: BuildOptions = {}): unknown {
     if (options.name && options.package && options.name !== options.package)
       throw new Error("conflicting package selection");
+    if (options.platform && !/^(linux|darwin|win32)-(arm64|x64)$/.test(options.platform))
+      throw new Error("unsupported release platform");
     const format = options.format ?? "tgz";
     if (!["tgz", "zip", "directory"].includes(format))
       throw new Error("unsupported release format");
@@ -80,7 +83,7 @@ export class ReleaseWorkspace {
         selected
       )
         throw new Error("release package selection changed before capture");
-      const captured = workspace.captureRelease(selected, !options.dryRun);
+      const captured = workspace.captureRelease(selected, !options.dryRun, options.platform);
       if (
         ((options.name ?? options.package) &&
           captured.source.name !== (options.name ?? options.package)) ||
@@ -105,7 +108,7 @@ export class ReleaseWorkspace {
           selected
         )
           throw new Error("release package selection changed before publication");
-        const fresh = workspace.captureRelease(selected, true);
+        const fresh = workspace.captureRelease(selected, true, options.platform);
         if (contentDigest(fresh.files) !== contentDigest(captured.files))
           throw new Error("source changed before release publication");
       }
@@ -124,7 +127,10 @@ export class ReleaseWorkspace {
 
   /** Inspect verified saved content without requiring the original workspace. */
   view(path: string, options: ViewOptions = {}): unknown {
-    if (options.target !== undefined && !["codex", "claude-code"].includes(options.target))
+    if (
+      options.target !== undefined &&
+      !["codex", "claude-code", "hermes"].includes(options.target)
+    )
       throw new Error("unsupported release target");
     if (options.opening !== undefined && !["project", "session"].includes(options.opening))
       throw new Error("unsupported opening method");
@@ -151,41 +157,43 @@ export class ReleaseWorkspace {
               if (!mapping(setup) || !Array.isArray(setup.names))
                 throw new Error("invalid saved worker setups");
               return setup.names.flatMap((name: string) =>
-                (options.target ? [options.target] : ["codex", "claude-code"]).map((target) => {
-                  const nativeTarget = target === "claude-code" ? "claude" : "codex";
-                  const prefix = `${entry.prefix}worker-setup/${name}/`;
-                  const targetPrefix = `${prefix}targets/${nativeTarget}/`;
-                  const nativeFiles = artifact.files
-                    .filter((file) => file.path.startsWith(targetPrefix))
-                    .map((file) => file.path);
-                  const metadata = artifact.files.find(
-                    (file) => file.path === `${targetPrefix}MCP.json`,
-                  );
-                  const projection = projectMcp(
-                    metadata ? JSON.parse(metadata.bytes.toString("utf8")) : {},
-                    nativeTarget,
-                  );
-                  const opening = options.opening ?? "project";
-                  return {
-                    instance: entry.id,
-                    setup: name,
-                    target,
-                    opening,
-                    workerInstructions: `${prefix}WORKER.md`,
-                    nativeFiles,
-                    requirements: projection.requirements,
-                    requiredVariables: projection.requiredVariables,
-                    contextLoaded: false,
-                    authenticated: false,
-                    agentExecution: false,
-                    nextAction:
-                      opening === "session"
-                        ? "Read the selected WORKER.md and native context in the existing session; configure/reload declared connections explicitly in the host."
-                        : nativeFiles.length
-                          ? "Open the selected native target project and approve context/connections in the host."
-                          : "Read the selected WORKER.md in your existing agent.",
-                  };
-                }),
+                (options.target ? [options.target] : (["codex", "claude-code"] as const)).map(
+                  (target) => {
+                    const nativeTarget = target === "claude-code" ? "claude" : target;
+                    const prefix = `${entry.prefix}worker-setup/${name}/`;
+                    const targetPrefix = `${prefix}targets/${nativeTarget}/`;
+                    const nativeFiles = artifact.files
+                      .filter((file) => file.path.startsWith(targetPrefix))
+                      .map((file) => file.path);
+                    const metadata = artifact.files.find(
+                      (file) => file.path === `${targetPrefix}MCP.json`,
+                    );
+                    const projection = projectMcp(
+                      metadata ? JSON.parse(metadata.bytes.toString("utf8")) : {},
+                      nativeTarget,
+                    );
+                    const opening = options.opening ?? "project";
+                    return {
+                      instance: entry.id,
+                      setup: name,
+                      target,
+                      opening,
+                      workerInstructions: `${prefix}WORKER.md`,
+                      nativeFiles,
+                      requirements: projection.requirements,
+                      requiredVariables: projection.requiredVariables,
+                      contextLoaded: false,
+                      authenticated: false,
+                      agentExecution: false,
+                      nextAction:
+                        opening === "session"
+                          ? "Read the selected WORKER.md and native context in the existing session; configure/reload declared connections explicitly in the host."
+                          : nativeFiles.length
+                            ? "Open the selected native target project and approve context/connections in the host."
+                            : "Read the selected WORKER.md in your existing agent.",
+                    };
+                  },
+                ),
               );
             }),
           }

@@ -24,7 +24,7 @@ import { assertPortableTree } from "./portable-tree.js";
 
 /** This adapter qualifies one exact external CLI version; plain packages never instantiate it. */
 const APM_VERSION = "0.39.0";
-export type ApmTarget = "codex" | "claude";
+export type ApmTarget = "codex" | "claude" | "hermes";
 export interface ApmTool {
   executable: string;
   sha256: string;
@@ -193,7 +193,7 @@ function readReceipt(path: string): PhaseReceipt {
     !("version" in value) ||
     value.version !== APM_VERSION ||
     !("target" in value) ||
-    (value.target !== "codex" && value.target !== "claude") ||
+    (value.target !== "codex" && value.target !== "claude" && value.target !== "hermes") ||
     !("phase" in value) ||
     !["installing", "installed", "compiled", "failed"].includes(String(value.phase)) ||
     !("sourceSha256" in value) ||
@@ -920,10 +920,11 @@ export class ApmBackend {
   /** Materialize primitives into one WPM-owned target project from the explicit native lock. */
   install(target: ApmTarget, offline = false): unknown {
     if (offline) return this.replay(target);
-    if (target !== "codex" && target !== "claude") throw new Error("unsupported APM target");
+    if (target !== "codex" && target !== "claude" && target !== "hermes")
+      throw new Error("unsupported APM target");
     this.verifyTool();
     this.validateSource();
-    for (const previousTarget of ["codex", "claude"] as const) {
+    for (const previousTarget of ["codex", "claude", "hermes"] as const) {
       const path = regularPath(
         this.workspace,
         join(this.state, `${previousTarget}.json`),
@@ -1061,7 +1062,8 @@ export class ApmBackend {
   /** Compile instruction context only, into the already installed owned project. */
   compile(target: ApmTarget, offline = false): unknown {
     if (offline) return this.check(target);
-    if (target !== "codex" && target !== "claude") throw new Error("unsupported APM target");
+    if (target !== "codex" && target !== "claude" && target !== "hermes")
+      throw new Error("unsupported APM target");
     const destination = regularPath(
       this.workspace,
       join(this.state, "targets", target),
@@ -1371,7 +1373,7 @@ export function preparedApmSetup(workspace: string, name: string, source: string
     );
   const prepared: PreparedFile[] = [];
   const targets: ApmTarget[] = [];
-  for (const target of ["codex", "claude"] as const) {
+  for (const target of ["codex", "claude", "hermes"] as const) {
     const receiptPath = regularPath(root, join(state, `${target}.json`), "optional");
     if (!existsSync(receiptPath)) continue;
     const files = capturePreparedTarget(root, state, sourceRoot, target);

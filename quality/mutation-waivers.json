@@ -3,31 +3,31 @@
   "waivers": [
     {
       "file": "src/vnext/core/model.ts",
-      "sourceSha256": "77119b48dd91f3ba862e27a60fcb33df9e0342513ece83c8b51955519186cd81",
-      "mutatorName": "BooleanLiteral",
-      "location": {
-        "end": {
-          "column": 63,
-          "line": 108
-        },
-        "start": {
-          "column": 59,
-          "line": 108
-        }
-      },
+      "sourceSha256": "8cd860ecaa122f3820dd2cf1f3d099a6f11462b7a7f0ea1ac948dfed3369ef5c",
       "original": "true",
       "replacement": "false",
+      "mutatorName": "BooleanLiteral",
+      "location": {
+        "start": {
+          "line": 113,
+          "column": 59
+        },
+        "end": {
+          "line": 113,
+          "column": 63
+        }
+      },
       "status": "Survived",
       "versions": {
         "@stryker-mutator/core": "10.1.1",
         "ajv": "8.20.0"
       },
       "review": {
-        "reviewedBy": "/root/authoring_review",
+        "reviewedBy": "/root/consumer_checkpoint_review",
         "disposition": "equivalent",
-        "rationale": "For these exact schema vNext2 source bytes, Ajv 8.20.0 produces byte-identical strict true/false validator functions (SHA256 1df2dfde37492dfceb76f10a33e9aaae96c98b94ade7784de9a4e949e3fb287f). Independent review compared decisions and errors on 10556 schema-boundary and seeded JSON values (seed146148). All keywords/types are known and there are no numeric type validators whose strictNumbers behavior differs. Any source or Ajv change requires renewed review."
+        "rationale": "For these exact schema vNext3 source bytes, Ajv 8.20.0 produces byte-identical strict true/false validators (SHA256 028ffc1136a8df2db9cccae2ecbec032500b8bc2ff73635208abf9fdceda81f5). Independent review compared complete decisions/errors and precise mutant parsePackage outcomes on 25561 cases (seed1532026), including versions1/2/3, execution requirements and equipment references: zero differences. Source execution.ts schema hash 82e2b08bd829430c91cd9e030f66dbad6de66175b8b2768b2edacc196653cd8e is covered by the contract-boundaries unit guard comparing generated strict/non-strict validators, so imported schema divergence fails automatically. Negative controls show strict rejects unknown keywords and Infinity in other schemas. Source or Ajv changes require renewed review."
       },
-      "fingerprint": "7a0446787a1afd553f3109d8d0f158c2da2227713fd4fbbd15eb89ade3a664fe"
+      "fingerprint": "2f6dded94f888105207d6bf4485920d937c9026dd0ac8bdf31568c1898aaacbe"
     },
     {
       "file": "src/vnext/core/source-text.ts",

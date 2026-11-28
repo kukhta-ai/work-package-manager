@@ -53,10 +53,10 @@ The [release contract](vnext-releases.md) adds TGZ/ZIP/directory build, saved-ar
 
 ## Consumer and worker environments
 
-The approved [consumer architecture](vnext-consumer.md) extends portable work with equipped worker
-environments and agent-native Codex/Hermes plugins. It is currently at the
-[native POV checkpoint](vnext-consumer-feasibility.md), not an implemented recipient runtime. The
-existing source/release formats and authoring commands below remain unchanged.
+The [consumer architecture](vnext-consumer.md) adds direct work consumption, optional equipped setups,
+filesystem composition and native delegation guidance. Native limitations are tracked per capability
+in the [POV checkpoint](vnext-consumer-feasibility.md). Source schema 3 adds optional execution
+requirements and equipment recipes; existing source/release contracts remain compatible.
 
 ## Multi-package workspaces
 

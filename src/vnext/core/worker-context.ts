@@ -18,7 +18,7 @@ interface Projection {
   requirements: McpRequirement[];
   requiredVariables: string[];
 }
-type Target = "codex" | "claude";
+type Target = "codex" | "claude" | "hermes";
 type Mapping = Record<string, unknown>;
 const variable = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -91,7 +91,8 @@ function nonempty(value: unknown): boolean {
  * Values remain declarations; no environment, filesystem, transport or process is consulted.
  */
 export function projectMcp(manifest: unknown, target: Target): Projection {
-  if (target !== "codex" && target !== "claude") throw new Error("unsupported MCP target");
+  if (target !== "codex" && target !== "claude" && target !== "hermes")
+    throw new Error("unsupported MCP target");
   const source = mapping(manifest, "APM manifest");
   for (const field of ["scripts", "lifecycle"])
     if (nonempty(source[field]))
@@ -118,10 +119,16 @@ export function projectMcp(manifest: unknown, target: Target): Projection {
     if (server.targets !== undefined) {
       const targets = strings(server.targets, "MCP targets");
       if (!targets.length) throw new Error("MCP targets must not be empty");
-      if (targets.some((selected) => selected !== "codex" && selected !== "claude"))
+      if (
+        targets.some(
+          (selected) => selected !== "codex" && selected !== "claude" && selected !== "hermes",
+        )
+      )
         throw new Error("unsupported MCP target selector; use codex or claude");
       if (!targets.includes(target)) continue;
     }
+    if (target === "hermes")
+      throw new Error("Hermes MCP activation requires a separately qualified host integration");
     if (server.registry !== false)
       throw new Error(`resolve MCP registry entry before projection: ${name}`);
     fields(

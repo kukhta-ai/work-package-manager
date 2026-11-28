@@ -2,16 +2,19 @@ import { Ajv } from "ajv";
 import { parse as parseVersion } from "semver";
 import { apmReference } from "./apm-source.js";
 import { type DependencyDeclarations, validateDependencies } from "./dependencies.js";
+import { type ExecutionRequirements, requirementsSchema } from "./execution.js";
 
 /** A source definition for the recipient's existing agent; never an installed agent. */
 export interface SetupDefinition {
   source: string;
   backend: "plain" | "apm";
+  environment?: string;
 }
 export interface WorkOperation {
   operation: string;
   task: string;
   setup?: string | null;
+  requirements?: ExecutionRequirements;
 }
 export interface OperationGroup {
   operations: string[];
@@ -19,7 +22,7 @@ export interface OperationGroup {
 }
 /** Independent vNext source contract; legacy manifest.yml remains unchanged. */
 export interface PackageSource extends DependencyDeclarations {
-  schemaVersion: 1 | 2;
+  schemaVersion: 1 | 2 | 3;
   name: string;
   version: string;
   work: WorkOperation[];
@@ -41,12 +44,12 @@ const dependencyMapSchema = {
   },
 };
 export const packageSchema = {
-  $id: "https://wpm.local/schema/package-vnext-2",
+  $id: "https://wpm.local/schema/package-vnext-3",
   type: "object",
   additionalProperties: false,
   required: ["schemaVersion", "name", "version", "work", "groups", "workerSetup", "files"],
   properties: {
-    schemaVersion: { enum: [1, 2] },
+    schemaVersion: { enum: [1, 2, 3] },
     dependencies: dependencyMapSchema,
     devDependencies: dependencyMapSchema,
     optionalDependencies: dependencyMapSchema,
@@ -65,6 +68,7 @@ export const packageSchema = {
           operation: slug,
           task: { type: "string", pattern: "^[A-Za-z]+-[0-9]+$" },
           setup: { anyOf: [slug, { type: "null" }] },
+          requirements: requirementsSchema,
         },
       },
     },
@@ -97,6 +101,7 @@ export const packageSchema = {
             properties: {
               source: { type: "string", minLength: 1 },
               backend: { enum: ["plain", "apm"] },
+              environment: { type: "string", minLength: 1 },
             },
           },
         },
@@ -143,6 +148,7 @@ export function assertSourcePath(value: string): string {
     "_bmad-output",
     "skills-results",
     ".wpm-source",
+    ".wpm-environments",
     ".wpm-test",
     ".wpm-transactions",
     ".wpm-mutation.lock",
@@ -185,6 +191,14 @@ export function parsePackage(value: unknown): PackageSource {
   )
     throw new Error("dependency declarations require schemaVersion 2");
   validateDependencies(value);
+  if (
+    value.schemaVersion !== 3 &&
+    (value.work.some((op) => op.requirements !== undefined) ||
+      Object.values(value.workerSetup.setups).some((setup) => setup.environment !== undefined))
+  )
+    throw new Error("operation requirements and environments require schemaVersion 3");
+  for (const setup of Object.values(value.workerSetup.setups))
+    if (setup.environment) assertSourcePath(setup.environment);
   const version = parseVersion(value.version);
   if (
     !version ||

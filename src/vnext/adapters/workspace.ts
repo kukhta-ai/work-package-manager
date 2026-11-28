@@ -31,6 +31,7 @@ import {
   nextVersion,
   operationProblems,
 } from "../core/authoring.js";
+import type { ExecutionRequirements } from "../core/execution.js";
 import {
   assertPortablePath,
   assertSlug,
@@ -51,6 +52,7 @@ import {
   preparedApmSetup,
   preparedApmSupport,
 } from "./apm.js";
+import { captureEquipment, equipmentLock } from "./equipment.js";
 import { assertPortableTree } from "./portable-tree.js";
 
 interface SourceSnapshot {
@@ -276,6 +278,81 @@ export class VnextWorkspace {
   /** Inspect declarations only; this does not fetch sources or activate an agent. */
   view(): PackageSource {
     return this.snapshot().source;
+  }
+
+  /** Declare observable execution constraints without selecting a harness or spawning an agent. */
+  setRequirements(
+    id: string,
+    requirements: ExecutionRequirements | undefined,
+    dryRun = false,
+  ): unknown {
+    const action = () => {
+      const snapshot = this.snapshot();
+      if (!snapshot.source.work.some((op) => op.operation === id))
+        throw new Error("unknown operation");
+      const source: PackageSource = {
+        ...snapshot.source,
+        schemaVersion: 3,
+        work: snapshot.source.work.map((op) => {
+          if (op.operation !== id) return op;
+          const rest = { ...op };
+          delete rest.requirements;
+          return requirements === undefined ? rest : { ...rest, requirements };
+        }),
+      };
+      parsePackage(source);
+      if (!dryRun) this.save(snapshot, source);
+      return { dryRun, operation: id, requirements: requirements ?? null };
+    };
+    return dryRun ? action() : this.reserve(action);
+  }
+
+  /** Explicit recipe authoring and lock phases; builds never provision or execute tools. */
+  environment(name: string, phase: "init" | "view" | "check" | "lock", dryRun = false): unknown {
+    assertSlug(name);
+    const action = () => {
+      const snapshot = this.snapshot();
+      const setup = Object.hasOwn(snapshot.source.workerSetup.setups, name)
+        ? snapshot.source.workerSetup.setups[name]
+        : undefined;
+      if (!setup) throw new Error("unknown setup");
+      const path = setup.environment ?? `worker-setup/${name}/environment.json`;
+      if (phase === "init") {
+        if (setup.environment || existsSync(this.confined(path)))
+          throw new Error("environment recipe already exists");
+        if (!dryRun) {
+          this.writeText(path, stableJson({ schemaVersion: 1, files: [], tools: {} }));
+          this.save(snapshot, {
+            ...snapshot.source,
+            schemaVersion: 3,
+            workerSetup: {
+              ...snapshot.source.workerSetup,
+              setups: {
+                ...snapshot.source.workerSetup.setups,
+                [name]: { ...setup, environment: path },
+              },
+            },
+          });
+        }
+        return { dryRun, path };
+      }
+      if (!setup.environment) throw new Error("setup has no environment recipe");
+      const captured = captureEquipment(this.readBytes(path), (source) => this.readBytes(source));
+      const lock = `.wpm-environments/${name}.json`;
+      const previous = existsSync(this.confined(lock))
+        ? this.readBytes(lock).toString("utf8")
+        : undefined;
+      if (phase === "check" && previous !== equipmentLock(captured.descriptor))
+        throw new Error("environment lock is missing or stale");
+      if (phase === "lock" && !dryRun)
+        this.writeText(lock, equipmentLock(captured.descriptor), previous);
+      return {
+        dryRun,
+        descriptor: captured.descriptor,
+        locked: phase === "lock" || previous === equipmentLock(captured.descriptor),
+      };
+    };
+    return dryRun || phase === "view" || phase === "check" ? action() : this.reserve(action);
   }
 
   /** Backlog reads its native files itself; reject aliases before giving that process authority. */
@@ -564,7 +641,7 @@ export class VnextWorkspace {
     if (definition?.backend !== "apm") throw new Error(`setup is not an APM definition: ${name}`);
     if (phase !== "lock" && phase !== "install" && phase !== "compile" && phase !== "check")
       throw new Error("unknown APM phase");
-    if (phase !== "lock" && target !== "codex" && target !== "claude")
+    if (phase !== "lock" && target !== "codex" && target !== "claude" && target !== "hermes")
       throw new Error("select a qualified APM target explicitly");
     if (dryRun)
       return {
@@ -1139,6 +1216,25 @@ export class VnextWorkspace {
     const operations = this.compileOperations(source, authoring);
     const files: CapturedFile[] = [];
     for (const path of [...source.files].sort()) files.push({ path, bytes: this.readBytes(path) });
+    const resourcePool = new Map<string, CapturedFile>();
+    for (const [name, definition] of Object.entries(source.workerSetup.setups)) {
+      if (!definition.environment) continue;
+      const captured = captureEquipment(this.readBytes(definition.environment), (path) =>
+        this.readBytes(path),
+      );
+      const lock = `.wpm-environments/${name}.json`;
+      if (
+        !existsSync(this.confined(lock)) ||
+        this.readBytes(lock).toString("utf8") !== equipmentLock(captured.descriptor)
+      )
+        throw new Error(`environment ${name} needs explicit lock refresh`);
+      files.push({
+        path: `worker-setup/${name}/environment.json`,
+        bytes: Buffer.from(stableJson(captured.descriptor)),
+      });
+      for (const resource of captured.files) resourcePool.set(resource.path, resource);
+    }
+    files.push(...resourcePool.values());
     for (const [name, definition] of Object.entries(source.workerSetup.setups).sort(([a], [b]) =>
       a < b ? -1 : a > b ? 1 : 0,
     )) {
@@ -1154,13 +1250,19 @@ export class VnextWorkspace {
       });
     }
     const contract = {
-      schemaVersion: 1,
+      schemaVersion: source.schemaVersion === 3 ? 3 : 1,
       name: source.name,
       version: source.version,
       operations: operations.map((operation) => ({
         id: operation.id,
         prerequisites: operation.prerequisites,
         setup: operation.setup,
+        ...(source.work.find((work) => work.operation === operation.id)?.requirements === undefined
+          ? {}
+          : {
+              requirements: source.work.find((work) => work.operation === operation.id)
+                ?.requirements,
+            }),
       })),
       groups: source.groups,
       workerSetup: {
@@ -1174,7 +1276,9 @@ export class VnextWorkspace {
     files.push({
       path: "AGENTS.md",
       bytes: Buffer.from(
-        "# Work package\n\nUse your existing agent. Read contract.json and select an operation or group with the user. Group membership selects work; only prerequisites determine readiness. Read each operations/<id>.md and its assigned worker-setup/<name>/WORKER.md before acting. A null setup requires no extra context. Explain requirements, obtain permission for external effects, perform the work, and verify every acceptance criterion. Keep mutable work state outside this immutable package. WPM and Backlog.md are not required on the recipient machine.\n",
+        source.schemaVersion === 3
+          ? "# Work package\n\nRead contract.json and select work with the user. Operations describe work; setup, a separate executor and filesystem composition are independent options. Read the selected operation, its criteria, requirements and assigned optional setup. Satisfy required tools and native capabilities before acting; explicit loading does not prove native discovery. Use existing authorization and keep mutable work outside this immutable package. The personal agent owns execution, delegation and semantic acceptance.\n"
+          : "# Work package\n\nUse your existing agent. Read contract.json and select an operation or group with the user. Group membership selects work; only prerequisites determine readiness. Read each operations/<id>.md and its assigned worker-setup/<name>/WORKER.md before acting. A null setup requires no extra context. Explain requirements, obtain permission for external effects, perform the work, and verify every acceptance criterion. Keep mutable work state outside this immutable package. WPM and Backlog.md are not required on the recipient machine.\n",
       ),
     });
     files.push({ path: "CLAUDE.md", bytes: Buffer.from("@AGENTS.md\n") });

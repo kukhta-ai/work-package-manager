@@ -25,3 +25,4 @@ description: Registers the isolated vNext authoring command surface.
 | --- | --- | --- | --- |
 | [src/vnext/cli.ts](../../../../../../src/vnext/cli.ts) | [src/vnext/adapters/workspace.ts](../../../../../../src/vnext/adapters/workspace.ts) | Persists authored work | Explicit workspace adapter |
 | [src/vnext/cli.ts](../../../../../../src/vnext/cli.ts) | [src/vnext/adapters/package-workspace.ts](../../../../../../src/vnext/adapters/package-workspace.ts) | Selects and builds package graphs | Adapter calls |
+| [src/vnext/cli.ts](../../../../../../src/vnext/cli.ts) | [src/vnext/consumer-cli.ts](../../../../../../src/vnext/consumer-cli.ts) | Registers consumer commands | TypeScript calls |

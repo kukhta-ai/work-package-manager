@@ -1,3 +1,4 @@
+import { Ajv } from "ajv";
 import { describe, expect, it } from "vitest";
 import { parse, stringify } from "yaml";
 import {
@@ -89,8 +90,13 @@ describe("portable recipient boundary cases", () => {
 });
 
 describe("source cross references and setup removal outcomes", () => {
+  it("guards the reviewed strict-validator equivalence against imported schema changes", () => {
+    const strict = new Ajv({ allErrors: true, strict: true }).compile(packageSchema);
+    const relaxed = new Ajv({ allErrors: true, strict: false }).compile(packageSchema);
+    expect(strict.toString()).toBe(relaxed.toString());
+  });
   it("keeps the public schema identity and reports multiple malformed fields", () => {
-    expect(packageSchema.$id).toBe("https://wpm.local/schema/package-vnext-2");
+    expect(packageSchema.$id).toBe("https://wpm.local/schema/package-vnext-3");
     expect(() => parsePackage({})).toThrow(/schemaVersion.*name/);
     for (const field of ["groups", "setups"]) {
       const source = emptyPackage("demo");

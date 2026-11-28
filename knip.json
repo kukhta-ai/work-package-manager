@@ -1,6 +1,12 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["src/cli.ts!", "scripts/*.mjs", "distribution-preparation/*.js", "test/**/*.test.ts"],
+  "entry": [
+    "src/cli.ts!",
+    "scripts/*.mjs",
+    "distribution-preparation/*.js",
+    "test/**/*.test.ts",
+    "src/vnext/helper.ts!"
+  ],
   "project": [
     "src/**/*.ts!",
     "scripts/**/*.mjs",

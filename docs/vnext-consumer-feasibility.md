@@ -1,8 +1,10 @@
 # Consumer native POV checkpoint — 2026-11-28
 
 Baseline: `e6c3706391af592c01257d308af4e8d912f2a297`. Tasks: TASK-153, TASK-153.1 and TASK-153.2.
-Verdict: **no equipped native-worker qualification**. Continue host integration research; do not start
-the execution layer or claim the complete consumer is delivered.
+Verdict: **no full native-POV qualification on these reviewed routes**. Following the approved
+work-first revision from wpm-pov-discussion.html, this gates only operations requiring native context
+or a separate native root. Direct consumption, explicit-context filesystem POV and ordinary delegation
+continue independently. The recorded negative evidence is unchanged.
 
 ## Observations and limits
 
@@ -78,7 +80,7 @@ authoring support. Plugin installation/runtime delivery remain unqualified.
 
 ## Required host integration
 
-Before continuing the equipped-worker vertical slice, qualify a host-owned route that accepts an
+For operations requiring a full native POV, qualify a host-owned route that accepts an
 explicit worker workspace, discovers that workspace's instructions/skills at fresh child creation and
 returns a child handle/result to the original parent. It must preserve existing model authorization
 and parent permissions, expose actual cwd/context provenance, keep parent configuration unchanged, and
@@ -152,7 +154,8 @@ passed: 184 test files, 2792 passed tests and two existing host-specific skips; 
 architecture, security and mutation bands passed. Focused inspection tests passed 8/8, native instruction
 checks passed, and independent review confirmed the corrected isolated Python import. These are WPM
 checkpoint checks, not consumer/native qualification. No release candidate or `quality:release` pass is
-claimed. Execution-layer tasks remain gated; next action is host integration and a new live POV proof.
+claimed. Only full-native-POV scenarios remain gated; next action for those scenarios is host integration and a
+new live POV proof. Filesystem composition and other Consumer scenarios proceed independently.
 
 Acceptance remains the real packaged skill + supplied Backlog.md scenario described in
 [the consumer contract](vnext-consumer.md), followed by handoff and replacement-worker continuation.
