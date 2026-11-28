@@ -51,6 +51,13 @@ An operation's prerequisites come from its native Backlog task dependencies. Gro
 
 The [release contract](vnext-releases.md) adds TGZ/ZIP/directory build, saved-artifact view and integrity verification, and digest-bound external static review requests/report import under `wpm vnext release`. It retains one root and its runtime closure; existing build/test commands remain compatible. No package code, reviewer agent or publication is launched.
 
+## Consumer and worker environments
+
+The approved [consumer architecture](vnext-consumer.md) extends portable work with equipped worker
+environments and agent-native Codex/Hermes plugins. It is currently at the
+[native POV checkpoint](vnext-consumer-feasibility.md), not an implemented recipient runtime. The
+existing source/release formats and authoring commands below remain unchanged.
+
 ## Multi-package workspaces
 
 The additive [local package graph contract](vnext-dependencies.md) extends this surface with workspace registration, package selection, ordinary/dev/optional dependencies, multiple versions, finite package cycles, graph locks and namespaced release composition. Existing single-package source remains supported. See the [prototype coverage map](vnext-coverage.md) for remaining gaps.

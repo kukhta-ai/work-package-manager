@@ -20,3 +20,17 @@ Reference: the worker-setup-v1 prototype has 37 author-side invocable commands. 
 | completion | Existing legacy shell completion | New vNext routes and PowerShell |
 
 General prototype flags such as enforced offline delegation, uniform non-interactivity and the complete versioned JSON/pagination contract remain separate work. This map does not count prototype parity as complete merely because an equivalent command name exists.
+
+## Consumer and equipped environments
+
+The [approved consumer architecture](vnext-consumer.md) has a separate
+[native POV checkpoint](vnext-consumer-feasibility.md). No consumer command coverage is implied by the
+authoring table above.
+
+| Area | Current evidence | Remaining outcome |
+| --- | --- | --- |
+| Native worker POV | Live negative probe; pinned Codex source/schema and executed Hermes source-contract inspection | Supported child workspace + native context discovery on both hosts |
+| Consumer plugin packaging | Real APM 0.39.0 lock/pack retains common/target skills and helper; Codex manifest generated | Native overlay, isolated installation and qualified helper delivery |
+| Worker toolchain/environment | Approved vendored/provided model and measured Backlog binary sizes | Authoring/schema 3, locks, resources and environment preparation |
+| Equipped execution | Not implemented | Real authored package, native discovery, supplied Backlog and return to parent |
+| Persistent consumer work | Not implemented | Workspace-preserving handoff/replacement and external receipts |
