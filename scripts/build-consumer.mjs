@@ -25,7 +25,7 @@ for (const host of ["codex", "hermes"]) {
   const native = readFileSync(`${root}/templates/consumer/${host}.md`, "utf8");
   writeFileSync(`${base}/skills/wpm-consumer/SKILL.md`, `${common}\n${native}`);
   if (host === "codex") {
-    mkdirSync(`${base}/.codex-plugin`);
+    mkdirSync(`${base}/.codex-plugin`, { recursive: true });
     writeFileSync(
       `${base}/.codex-plugin/plugin.json`,
       `${JSON.stringify({ name: "wpm-consumer", version: "0.1.0", description: "Consume portable work and compose optional environments", skills: "./skills" }, null, 2)}\n`,

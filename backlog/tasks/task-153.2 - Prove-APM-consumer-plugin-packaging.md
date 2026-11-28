@@ -4,7 +4,7 @@ title: Prove APM consumer plugin packaging
 status: In Progress
 assignee: []
 created_date: '2026-11-28T18:15:13Z'
-updated_date: '2026-11-28T21:19:24Z'
+updated_date: '2026-11-28T21:28:06Z'
 labels: []
 dependencies:
   - TASK-153.1
@@ -97,4 +97,6 @@ Additional real APM Hermes preparation succeeded with nonempty local context: lo
 Work-first implementation checkpoint on c568d36cec48da41b352d6440ed520ada5db71d4 plus the committed diff to follow. Source3 leaves retain graph2 envelope and legacy schemas1/2 behavior. Optional execution requirements, independent owned Composer, captured equipment resources/frozen runtime imports, direct/delegated revision-bound work and handoff/receipts are implemented. Native project/profile skills and self-contained Node24+ helper are emitted for Codex and Hermes.
 Verification: quality:doctor and quality:fast passed; focused Consumer/core200/200, CLI help/bin12/12 and Hermes phase public CLI27/27 passed; lifecycle inventory headroom11/11 passed. Independent review corrected envelope/resource-path, ownership, evidence hashing, preflight/native-config/case aliases, Hermes CLI routing and lifecycle size/disk identity boundaries. Full current-revision quality:release and exact packed candidate are pending; previous partial CI failure is not a pass.
 Native observations and byte-specific identities are in docs/vnext-consumer-qualification.md. Direct Codex and Hermes clean flows returned0; equipped filesystem worker/replacement retained TASK-1 and completed criterion1/1, while native child discovery remains unqualified. TASK-153.9 remains open; temporary overlays are deferred. Public distribution remains inactive. Next action: clean commit, final candidate preparation through quality:release, exact artifact verification and PR update.
+
+Candidate1a113b8 was intentionally interrupted during full Vitest after accepted mutation1727/unreviewed0 because repeated consumer:build exposed EEXIST at Codex manifest directory. It is not a successful candidate. Builder now creates that directory idempotently; two actual repeat builds passed and emitted identical codex/hermes helper SHA256 f68480280c7814bf000cc4c54cd7f1b52fe8ff324e15436ee3c56ee5848a8205. Next action: fresh clean revision and complete candidate:prepare/full quality:release without reducing scope.
 <!-- SECTION:NOTES:END -->
