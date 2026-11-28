@@ -6,7 +6,7 @@ Reference: the worker-setup-v1 prototype has 37 author-side invocable commands. 
 | --- | --- | --- |
 | workspace view/check | Local registration catalog, exact version selection and dependency-lock checks | Literal root namespace and broader agent-support inventory |
 | init / package create/list | Workspace init/add and package create/list, independent native Backlogs, owned creation recovery | Presets/templates and one-step prototype initialization |
-| package view/version | Source view, Codex/Claude project/session support and explicit SemVer read/set/increment; workspace identity serialization | Unified source/release projection flags |
+| package view/version | Source view, Codex/Claude project/session support and explicit Hermes preparation and explicit SemVer read/set/increment; workspace identity serialization | Unified source/release projection flags |
 | package deps add/remove/list | Local sources/archives, ordinary/dev/optional declarations, tree display, transactional reconciliation | Git, registries and peer dependencies |
 | lock | Exact multi-version package graphs plus explicit APM setup resolution, preserved pins, check/upgrade and APM prepared-image cache replay | Network package-source resolution outside APM; cross-owner lock updates are not atomic |
 | operation create/list/view/finalize/delete | Native task-backed authoring, readiness, setup assignment, source archival and recovery | Delayed authoring tasks, full source/release projection and transitive view |
@@ -28,7 +28,7 @@ filesystem composition and native delegation. Native discovery is qualified inde
 
 | Area | Implementation | Qualification |
 | --- | --- | --- |
-| Plain/direct consumption | Saved-artifact inspect/verify and operation/group selection; bundled helper and consumer skills | Focused artifact/helper tests; installed host evidence recorded separately |
+| Plain/direct consumption | Saved-artifact inspect/verify and operation/group selection; bundled helper and consumer skills | Full release band and exact shipped-helper direct runs on Codex/Hermes; see qualification record |
 | Filesystem Composer | Standalone link/copy/generate/reference/directory; plan/apply/inspect/verify/detach; ownership/recovery | Conflict, source escape, preservation and interrupted-application tests |
 | Equipped setups | Schema-3 requirements/recipes, environment lock, vendored/provided tools, direct frozen imports and platform selection | Artifact/resource/provisioning checks; full native POV is separate |
 | External work | Direct/delegated assignments, prerequisites, revision checks, handoff and digest-bound receipts | Mixed execution and stale/late-receipt checks; no task synchronization |

@@ -1,6 +1,6 @@
 # Consumer: portable work and optional environments
 
-Status: work-first Consumer implemented; final private candidate qualification is recorded separately. Source schemas 1/2 and existing releases remain
+Status: work-first Consumer implemented and privately qualified at code revision `e7fd650`; exact candidate and host evidence are recorded in [qualification](vnext-consumer-qualification.md). Source schemas 1/2 and existing releases remain
 supported; their setup semantics are unchanged. Capability qualification is specific to host/runtime
 and scenario. A native-cwd limitation does not block plain consumption or filesystem composition.
 

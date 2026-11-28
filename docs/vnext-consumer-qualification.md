@@ -17,8 +17,8 @@ below bind the indicated probe artifacts; they do not certify every future build
 | Consumer packaging | Exact reviewed APM 0.39.0, private home/cache and scripts disabled | Actual lock/pack retained the emitted common/host consumer skills and standalone helper for Codex and Hermes; native overlay ownership remained separate |
 | Worker context preparation | WPM ApmBackend with the same APM distribution | Actual lock, install and compile completed for codex and hermes with a nonempty local instruction/skill dependency |
 
-The direct-client probes used helper SHA-256
-`144238b090228f45b89a562fd9a0e1872566659d9f66d226faffd0267b2edef6`.
+The final direct-client probes, native Codex installer and both APM consumer packs used helper SHA-256
+`f68480280c7814bf000cc4c54cd7f1b52fe8ff324e15436ee3c56ee5848a8205`.
 The earlier equipped-worker probe used helper
 `8e776c85a2b0744d9eb72ed99e2bfb210e8ac549e9c583e1214c11e263f5927b`.
 Its WPM release SHA-256 was
@@ -41,10 +41,17 @@ trial's CLI returned 1 and is not a clean command pass. A subsequent read-only c
 host-specific skill now prefers native file tools or owned script files in one-shot sessions, and the
 fresh direct flow returned 0 with policy unchanged. No approval setting was relaxed.
 
+A later exact-helper trial with a 12-turn ceiling produced a completed receipt and successful tool
+calls but returned CLI 1; it is also retained as an unsuccessful process result. A fresh work instance
+with a 16-turn ceiling completed with CLI 0 in 56.4 seconds. Approval policy, credentials and persistent
+configuration stayed unchanged; the local diagnostic did not establish a more specific exit cause.
+
 Hermes root config stayed at SHA-256
 `713a9e5d90ccc03f3e0c0ba26a601315e1bdd6803a9611ce801a35c42a340bbc`; source HEAD stayed at the
 installed fork above. Test profiles and workspaces are disposable, with evidence captured before
-native lifecycle cleanup. No root credentials were copied, host source patched, or services restarted.
+native lifecycle cleanup. Both disposable Consumer profiles and their workspaces were removed through
+the native API. Final checks preserved the existing user profile, gateway PID 808, active gateway/relay
+services and HTTP 200 at /login. No root credentials were copied, host source patched, or services restarted.
 The earlier bootstrap incident and its filesystem limitations remain in the [POV checkpoint](vnext-consumer-feasibility.md).
 
 Full native POV remains unqualified for the reviewed child routes; it is an operation-level capability
@@ -76,3 +83,28 @@ No mutation scope/operator reductions or additional equivalence exceptions were 
 Raw probes, source fixtures, native transcripts, APM output, checks and candidate preparation logs stay
 ignored under .quality/consumer-spike/. Final task notes and the inactive candidate receipt record the
 committed source revision, actual final gate result and next action. Public distribution remains inactive.
+
+
+## Qualified private candidate
+
+- Code source: `e7fd650aa0c5088edcbbadbd4ff20aa32741eb67`.
+- Package: `wpm@0.1.0`; immutable archive `wpm-0.1.0.tgz`, 1,216,204 bytes.
+- Archive SHA-256: `sha256:763086b61f0b6408d3e762dd93765cf201c3f82117f8159cc1fb6ff92d39a602`.
+- Candidate ID: `sha256:afd7ec8741efe0f432dfb9d131331640fe381b03b30dbc139422d17a1c93139d`.
+- Toolchain: Node 26.12.1 / npm 10.9.4, Linux ARM64.
+- Full `quality:release`: passed; 189 test files, 2,900 passing tests. Two existing platform conditions
+  were inactive: native Windows no-replace directory publication and cleanup rejection on non-Linux.
+  This local run does not qualify the remaining CI host/runtime matrix.
+- Mutation: 1,727 mutants; score 99.8818%, zero uncovered/ignored mutants and zero unreviewed survivors.
+  The two existing exact equivalence reviews remain; no additional waiver was added.
+- Clean exact-revision producer, frozen npm installation, strict publint on the one archive and fresh
+  packed-consumer installation: passed, with explicit Backlog.md 1.57.4 peer qualification.
+- Persisted-candidate verification: passed without rebuilding. Both archive helpers match `f68480280c7814bf000cc4c54cd7f1b52fe8ff324e15436ee3c56ee5848a8205`,
+  binding the successful native direct-client probes and APM packaging to the shipped helper bytes.
+
+The private receipt is retained outside the checkout under
+`/workspace/active/wpm-consumer-candidate-e7fd650-20261128/`. Source/status documentation closeout is
+separate from this immutable code-source binding. The earlier 1a113b8 qualification attempt was
+intentionally interrupted for the repeat-build fix and has no full-pass claim. Publication, tags and
+merges remain inactive. The next action is review of the PR and recorded candidate; TASK-153.9 and
+optional discovery overlays remain separate follow-up work.
