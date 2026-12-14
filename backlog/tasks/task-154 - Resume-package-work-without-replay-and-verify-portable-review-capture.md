@@ -4,7 +4,7 @@ title: Resume package work without replay and verify portable review capture
 status: In Progress
 assignee: []
 created_date: '2026-12-14T10:41:27Z'
-updated_date: '2026-12-14T10:44:14Z'
+updated_date: '2026-12-14T10:46:14Z'
 labels: []
 dependencies: []
 references:
@@ -12,6 +12,8 @@ references:
   - src/vnext/adapters/consumer.ts
 modified_files:
   - docs/vnext-consumer.md
+  - package-lock.json
+  - package.json
   - src/vnext/adapters/consumer-work.ts
   - src/vnext/adapters/consumer.ts
   - templates/consumer/SKILL.md
@@ -40,4 +42,6 @@ ordinal: 163000
 
 <!-- SECTION:NOTES:BEGIN -->
 Base 7928afc. Independent review confirmed prerequisite and replay issues and reviewed the patch. Restored missing local SDK dependencies using the pinned Bun inputs. quality:doctor and quality:fast passed. 65 focused assertions passed on Linux. Windows confirmation depends on GitHub CI. See TASK-145 platform fixture correction on PR #8 (0f35fa1 equivalent to 88ed8ed).
+
+Local quality:ci OSV flagged cross-spawn 7.0.6 and minimatch 11.0.1. Updated overrides to 7.1.2 and 11.0.13 within compatible majors, keeping scanner policy intact. Retesting.
 <!-- SECTION:NOTES:END -->
