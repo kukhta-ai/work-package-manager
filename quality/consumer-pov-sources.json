@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "codexVersion": "codex-cli 0.171.0",
+  "sources": [
+    {
+      "repository": "openai/codex",
+      "revision": "ccf9be8cc458bd6b8336fe84d68d8893f2691a5e",
+      "path": "codex-rs/core/src/tools/handlers/multi_agents_v2/spawn.rs",
+      "sha256": "440d1558ccd53dcf49ae08979a35cb44db5e8c55a7068b5cb00ac5add20a4504"
+    },
+    {
+      "repository": "openai/codex",
+      "revision": "ccf9be8cc458bd6b8336fe84d68d8893f2691a5e",
+      "path": "codex-rs/core/src/agent/child_config.rs",
+      "sha256": "612b150bd71d89843ade364d9375a657af938cfb877896d9f1aed35e80a57eaf"
+    },
+    {
+      "repository": "NousResearch/hermes-agent",
+      "revision": "4957e8e4e95502c23a92d3731efb603b91b2b473",
+      "path": "agent/subagent_lifecycle.py",
+      "sha256": "df9687927d67e68325076ff921d3f1093284535e8a3d1ff6085b2a304ea897c1"
+    },
+    {
+      "repository": "NousResearch/hermes-agent",
+      "revision": "4957e8e4e95502c23a92d3731efb603b91b2b473",
+      "path": "agent/interrupt_compat.py",
+      "sha256": "3ce061954cf52505feb69013372bcef37141699761a05dfff334cb3eaa09f25c"
+    },
+    {
+      "repository": "NousResearch/hermes-agent",
+      "revision": "4957e8e4e95502c23a92d3731efb603b91b2b473",
+      "path": "tools/daemon_pool.py",
+      "sha256": "7a91a712125a820485665618753d14bfc61d2e7dd1d481dce9cb0f680ada1657"
+    }
+  ]
+}

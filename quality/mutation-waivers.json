@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "waivers": [
+    {
+      "file": "src/vnext/core/model.ts",
+      "sourceSha256": "8cd860ecaa122f3820dd2cf1f3d099a6f11462b7a7f0ea1ac948dfed3369ef5c",
+      "original": "true",
+      "replacement": "false",
+      "mutatorName": "BooleanLiteral",
+      "location": {
+        "start": {
+          "line": 113,
+          "column": 59
+        },
+        "end": {
+          "line": 113,
+          "column": 63
+        }
+      },
+      "status": "Survived",
+      "versions": {
+        "@stryker-mutator/core": "10.1.1",
+        "ajv": "8.20.0"
+      },
+      "review": {
+        "reviewedBy": "/root/consumer_checkpoint_review",
+        "disposition": "equivalent",
+        "rationale": "For these exact schema vNext3 source bytes, Ajv 8.20.0 produces byte-identical strict true/false validators (SHA256 028ffc1136a8df2db9cccae2ecbec032500b8bc2ff73635208abf9fdceda81f5). Independent review compared complete decisions/errors and precise mutant parsePackage outcomes on 25561 cases (seed1532026), including versions1/2/3, execution requirements and equipment references: zero differences. Source execution.ts schema hash 82e2b08bd829430c91cd9e030f66dbad6de66175b8b2768b2edacc196653cd8e is covered by the contract-boundaries unit guard comparing generated strict/non-strict validators, so imported schema divergence fails automatically. Negative controls show strict rejects unknown keywords and Infinity in other schemas. Source or Ajv changes require renewed review."
+      },
+      "fingerprint": "2f6dded94f888105207d6bf4485920d937c9026dd0ac8bdf31568c1898aaacbe"
+    },
+    {
+      "file": "src/vnext/core/source-text.ts",
+      "sourceSha256": "cd54c103e378812a56b11893e1a610db276f42ddf168d611f82d06d92efd103a",
+      "mutatorName": "ArithmeticOperator",
+      "location": {
+        "end": {
+          "column": 41,
+          "line": 13
+        },
+        "start": {
+          "column": 24,
+          "line": 13
+        }
+      },
+      "original": "before.length - 1",
+      "replacement": "before.length + 1",
+      "status": "Survived",
+      "versions": {
+        "@stryker-mutator/core": "10.1.1",
+        "yaml": "2.9.0"
+      },
+      "review": {
+        "reviewedBy": "/root/native_agents",
+        "disposition": "equivalent",
+        "rationale": "With previous matching the parsed source and concrete YAML sequences, starting at length plus one performs two extra absent-index deletions. YAML 2.9.0 YAMLSeq.delete uses items.splice(index, 1); both extra deletions are no-ops, followed by the original descending deletions. The separate equality guard preserving untouched aliases remains enforced by its regression test."
+      },
+      "fingerprint": "111710818255d41fb9acebbcb646a81bcc6be40feb773bc35b35b3a1b0939a16"
+    }
+  ]
+}
