@@ -1,4 +1,5 @@
 import { join, resolve } from "node:path";
+import type { PackageGraph } from "../core/dependencies.js";
 import {
   type ExecutionCapabilities,
   type ExecutionRequirements,
@@ -37,8 +38,8 @@ export function consumeRelease(
     artifact.files.filter((file) => file.path !== "release-manifest.json"),
   );
   let prefix = "";
-  if (outer.schemaVersion === 2) {
-    const graph = outer.graph as { root: string; nodes: Record<string, unknown> };
+  const graph = outer.schemaVersion === 2 ? (outer.graph as PackageGraph) : undefined;
+  if (graph) {
     const id = selectors.instance ?? graph.root;
     if (!Object.hasOwn(graph.nodes, id)) throw new Error("unknown package instance");
     prefix = `packages/${id.slice(0, 16)}/`;
@@ -97,6 +98,17 @@ export function consumeRelease(
     artifactDigest: artifact.artifactDigest,
     integrity: artifact.manifestPresent ? "recorded" : "unrecorded",
     publisherTrust: "unverified",
+    ...(graph && !selectors.instance
+      ? {
+          instances: Object.entries(graph.nodes).map(([id, node]) => ({
+            id,
+            name: node.record.name,
+            version: node.record.version,
+            root: id === graph.root,
+            dependencies: node.edges.flatMap((edge) => (edge.target ? [edge.target] : [])),
+          })),
+        }
+      : {}),
     selection: {
       ...(selectors.operation ? { operation: selectors.operation } : {}),
       ...(selectors.group ? { group: selectors.group } : {}),

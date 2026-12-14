@@ -70,3 +70,13 @@ of those actions. Stop the prior executor before recording `work handoff`; retai
 backlog and outputs. Assign a replacement using the new revision and compatible context. A receipt
 from a superseded assignment is rejected. A resumed agent continues durable work, not the old session's
 private history. External effects are never automatically retried or rolled back.
+
+## Collections and continuation
+
+For a graph, inspect the root once for the compact instances index. Use the existing
+mandate to select work. Inspect each relevant instance by full ID as needed.
+Maintain a separate private work directory per instance and undertaking. Reuse
+shared dependencies. Read status and reconcile actual effects before resuming
+interrupted work. Only attest prerequisites outside the selection. A completed
+operation stays completed in this record. A new update or repair has its own
+record. Continue independent work while a dependency waits for input.

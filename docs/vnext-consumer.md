@@ -140,3 +140,19 @@ scope or permanent settings are changed by the base Composer. Unsupported native
 a host integration task; they no longer stop unrelated Consumer capabilities.
 
 Observed installed-client and filesystem-worker scenarios are recorded in [Consumer qualification](vnext-consumer-qualification.md).
+
+## Receiving a collection
+
+Inspect the graph without an instance selector for a compact `instances` index. Its
+entries expose the full id, name, version, root flag and included dependency IDs.
+The operation bodies shown belong only to the root. Use the full `--instance`
+ID when opening selected work in a separate private directory per instance.
+A content edge is not an instruction to run another package. A recipient can
+authorize work across multiple instances in one request. Use its scope and the
+acceptance criteria to choose work and continue independent tasks.
+
+Resume existing work with `work status` before taking action. Only prerequisites
+outside the selection may be attested at open. The latest attempt determines
+completion. A successful operation cannot be reassigned within that work record.
+Before retrying a failed attempt, inspect its actual effects. Open a new work
+record for a separately authorized update or repair, preserving earlier evidence.

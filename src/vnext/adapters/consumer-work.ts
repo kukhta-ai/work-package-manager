@@ -69,6 +69,8 @@ export class ConsumerWork {
     if (existsSync(this.root)) throw new Error("work destination already exists");
     if (!existsSync(dirname(this.root))) throw new Error("work parent must exist");
     const release = consumeRelease(artifact, request);
+    if (request.completedPrerequisites.some((id) => !release.externalPrerequisites.includes(id)))
+      throw new Error("only external prerequisites may be attested");
     const work: Work = {
       schemaVersion: 1,
       revision: 0,
@@ -138,11 +140,21 @@ export class ConsumerWork {
         throw new Error("direct executor must be the personal agent");
       if (request.kind === "delegated" && request.actor === work.parentActor)
         throw new Error("delegated executor must differ from personal agent");
-      const completed = new Set(work.completedPrerequisites);
-      for (const receipt of work.receipts.filter((entry) => entry.outcome === "completed")) {
-        const assignment = work.assignments.find((entry) => entry.id === receipt.assignment);
-        if (assignment) completed.add(assignment.operation);
+      // Older ledgers may contain duplicate attempts or self-attestations.
+      const completed = new Set(
+        work.completedPrerequisites.filter((id) => work.release.externalPrerequisites.includes(id)),
+      );
+      const successful = new Set(
+        work.receipts
+          .filter((entry) => entry.outcome === "completed")
+          .map((entry) => entry.assignment),
+      );
+      for (const assignment of work.assignments) {
+        if (successful.has(assignment.id)) completed.add(assignment.operation);
+        else completed.delete(assignment.operation);
       }
+      if (completed.has(operation))
+        throw new Error("operation already completed in this work instance");
       if (op.prerequisites.some((id) => !completed.has(id)))
         throw new Error("operation prerequisites are incomplete");
       if (

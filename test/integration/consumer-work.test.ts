@@ -140,6 +140,46 @@ describe("optional consumer journeys", () => {
     });
   });
 
+  it("resumes only unfinished work and checks the latest local attempt", async () => {
+    await withTempDir((temp) => {
+      const { artifact } = fixture(temp);
+      const root = join(temp, "kit");
+      const ledger = new ConsumerWork(root);
+      const opts = {
+        intent: "Prepare and verify",
+        parentActor: "owner",
+        allowedEffects: [],
+        completedPrerequisites: ["brief"],
+      };
+      expect(() => ledger.open(artifact, opts)).toThrow(/external prerequisites/);
+      expect(existsSync(root)).toBe(false);
+      const direct = {
+        actor: "owner",
+        kind: "direct" as const,
+        capabilities: { independent: false, workspace: false, nativeContext: false, tools: [] },
+      };
+      const external = new ConsumerWork(join(temp, "external"));
+      external.open(artifact, { ...opts, operation: "review" });
+      external.assign("review", direct, 0);
+      ledger.open(artifact, { ...opts, completedPrerequisites: [] });
+      ledger.assign("brief", direct, 0);
+      writeFileSync(join(root, "brief.md"), "result");
+      ledger.receipt(ledger.status().assignments[0]?.id ?? "", "completed", ["brief.md"], 1);
+      expect(() => ledger.assign("brief", direct, 2)).toThrow(/already completed/);
+      const prior = ledger.status();
+      const assignment = prior.assignments[0],
+        receipt = prior.receipts[0];
+      if (!assignment || !receipt) throw new Error("missing receipt");
+      prior.completedPrerequisites.push("brief");
+      prior.assignments.push({ ...assignment, id: "retry" });
+      prior.receipts.push({ ...receipt, assignment: "retry", outcome: "failed" });
+      writeFileSync(join(root, ".wpm-work.json"), stableJson(prior));
+      expect(() => ledger.assign("review", direct, 2)).toThrow(/incomplete/);
+      ledger.assign("brief", direct, 2);
+      expect(ledger.status().revision).toBe(3);
+    });
+  });
+
   it("mixes direct/delegated execution, preserves handoff state and rejects stale/late receipts", async () => {
     await withTempDir((temp) => {
       const { artifact } = fixture(temp, true),

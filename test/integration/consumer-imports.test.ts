@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { consumeRelease } from "../../src/vnext/adapters/consumer.js";
 import { PackageWorkspace } from "../../src/vnext/adapters/package-workspace.js";
 import { provisionSetup } from "../../src/vnext/adapters/provision.js";
 import { ReleaseWorkspace } from "../../src/vnext/adapters/releases.js";
@@ -44,6 +45,17 @@ describe("frozen environment imports", () => {
       graph.lock(app);
       const artifact = join(temp, "release.tgz");
       new ReleaseWorkspace(temp).build({ name: "app", out: artifact });
+      const { instances } = consumeRelease(artifact);
+      expect(instances).toHaveLength(2);
+      const dependency = instances?.find((item) => item.name === "lib");
+      if (!dependency) throw new Error("missing dependency");
+      expect(dependency).toMatchObject({ root: false, dependencies: [], version: "0.1.0" });
+      expect(instances?.find((item) => item.root)).toMatchObject({
+        name: "app",
+        dependencies: [dependency.id],
+      });
+      const leaf = consumeRelease(artifact, { instance: dependency.id });
+      expect(leaf.instances).toBeUndefined();
       const result = provisionSetup(artifact, join(temp, "worker"), {
         setup: "sdlc",
         resources: join(temp, "resources"),

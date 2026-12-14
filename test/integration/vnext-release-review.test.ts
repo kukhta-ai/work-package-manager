@@ -464,6 +464,12 @@ describe("external static release review", () => {
       const selected = join(reports, "report.json");
       writeFileSync(selected, readFileSync(path));
       const nativeFs = createRequire(import.meta.url)("node:fs") as typeof import("node:fs");
+      // Windows locks the ancestor of an open file. Present real junction stats
+      // on the second parent check instead of attempting a forbidden rename.
+      const simulate = mode === "ancestor alias" && process.platform === "win32";
+      const junction = join(root, "junction");
+      if (simulate) symlinkSync(reports, junction, "junction");
+      const originalStat = nativeFs.lstatSync;
       const original = nativeFs.readSync;
       let armed = true;
       const readSizes: number[] = [];
@@ -475,7 +481,7 @@ describe("external static release review", () => {
           if (mode === "report bytes") writeFileSync(selected, "Changed report bytes\n");
           else if (mode === "report grows")
             writeFileSync(selected, Buffer.alloc(2 * 1024 * 1024, 32), { flag: "a" });
-          else {
+          else if (!simulate) {
             const moved = join(root, "moved-reports");
             renameSync(reports, moved);
             symlinkSync(moved, reports, "junction");
@@ -483,6 +489,12 @@ describe("external static release review", () => {
         }
         return amount;
       }) as typeof original;
+      const statSpy = simulate
+        ? vi
+            .spyOn(nativeFs, "lstatSync")
+            .mockImplementation(((path: string) =>
+              originalStat(!armed && path === reports ? junction : path)) as typeof originalStat)
+        : undefined;
       const spy = vi.spyOn(nativeFs, "readSync").mockImplementation(intercepted);
       syncBuiltinESMExports();
       try {
@@ -493,6 +505,7 @@ describe("external static release review", () => {
         expect(Math.max(...readSizes)).toBeLessThanOrEqual(1024 * 1024);
       } finally {
         spy.mockRestore();
+        statSpy?.mockRestore();
         syncBuiltinESMExports();
       }
       expect(existsSync(join(root, "out"))).toBe(false);
